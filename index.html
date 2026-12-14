@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Budget Keeper</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14213d">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f7fa;--card:#fff;--ink:#14213d;--mut:#6b7385;--ok:#16a34a;--warn:#d9a406;--bad:#dc2626;--acc:#4f8ef7;--line:#e6e8ee}
+[data-theme=dark]{--bg:#0e1320;--card:#182033;--ink:#eef1f8;--mut:#9aa4ba;--line:#26304a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:860px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:4px 0 14px}h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #1a24401a;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.hero{background:linear-gradient(135deg,#14213d,#2b4170);color:#fff}.hero small{color:#c5cee6}
+.big{font-size:30px;font-weight:700}small,.mut{color:var(--mut);font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}.grid .card{margin:0}.card .grid{margin:0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;transition:width .4s;background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;min-width:0;border:0;background:none;color:var(--mut);padding:8px 0 7px;font-size:10px;overflow:hidden;text-overflow:ellipsis}nav button b{display:block;font-size:19px;font-weight:400}nav .on{color:var(--acc);font-weight:700}
+.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--ink);color:var(--bg);font-weight:600;font:600 14px inherit;font-family:inherit;cursor:pointer}.btn.s{background:var(--line);color:var(--ink)}.btn.d{background:var(--bad);color:#fff}
+.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;font-size:28px;z-index:6;padding:0;box-shadow:0 6px 18px #0004;background:var(--acc);color:#fff}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}.fx{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.fx>*{flex:1}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.row:last-child{border:0}.row>div:first-child{min-width:0;overflow-wrap:anywhere}
+.chart{display:flex;gap:4px;align-items:flex-end}.col{flex:1;text-align:center;min-width:0}.bs{height:110px;display:flex;align-items:flex-end;gap:2px;justify-content:center}.bs i{flex:1;max-width:22px;border-radius:5px 5px 0 0;background:var(--acc);min-height:2px}.bs i.b1{background:var(--bad)}.two .b0{background:var(--ok)}.col small{font-size:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal div{aspect-ratio:1;border-radius:10px;font-size:12px;padding:4px 0;background:var(--bg);cursor:pointer}.cal .h{aspect-ratio:auto;background:none;color:var(--mut);cursor:default}.cal .g{background:#16a34a2e}.cal .r{background:#dc26262e}.cal .sel{outline:2px solid var(--acc)}.cal .t{font-weight:800}
+.donut{width:130px;height:130px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,transparent 34px,#000 35px);mask:radial-gradient(circle,transparent 34px,#000 35px)}
+dialog{border:0;border-radius:20px;padding:18px;width:min(94vw,440px);background:var(--card);color:var(--ink)}dialog::backdrop{background:#0008}
+#nsg{margin-top:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}#nsg[hidden]{display:none}
+#nsg div{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px;padding:8px 12px;cursor:pointer;border-top:1px solid var(--line)}#nsg div:first-child{border-top:0}
+#nsg div.on,#nsg div:hover{background:var(--bg)}#nsg b{font-weight:600;overflow-wrap:anywhere}#nsg small{white-space:nowrap}
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;z-index:20;max-width:92vw;text-align:center}#toast.on{opacity:1}
+</style></head><body>
+<main id="app"></main><button class="btn fab" id="fab" onclick="txForm()" aria-label="Add transaction">+</button>
+<nav id="nav"></nav><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<input type="file" id="imp" accept=".json,application/json" hidden onchange="doImport(this)">
+<noscript>This app needs JavaScript.</noscript>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=x=>Math.round((+x+Number.EPSILON)*100)/100,pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date()),dim=s=>{const d=parse(s);return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()};
+const validDate=s=>typeof s=='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&ymd(parse(s))==s;
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const sum=(a,f)=>r2(a.reduce((t,x)=>t+f(x),0));
+const INC=['Salary','Allowance','Gifts','Freelance Income','Other Income'],EXP=['Food & Drinks','Transportation','Shopping','Entertainment','Education','Health','Bills & Utilities','Travel','Other Expenses'];
+const POCKETS={general:'General budget',food:'Meals',medicine:'Medicine',transport:'Transport',snacks:'Snacks & treats',bills:'Bills & essentials',shopping:'Shopping',other:'Other needs'};
+const MONTH_POCKETS=Object.keys(POCKETS).filter(k=>!['general','food'].includes(k));
+const hasPocket=k=>Object.hasOwn(POCKETS,k), bucketOf=x=>hasPocket(x.bucket)?x.bucket:'general';
+const fromSavings=x=>x.type==='expense'&&x.funding==='savings';
+const weekend=d=>[0,6].includes(parse(d).getDay());
+const optionalLimit=v=>v!=null&&String(v).trim()!==''&&Number.isFinite(+v)&&+v>=0&&+v<1e9?r2(v):null;
+const CUR=['TWD','USD','EUR','JPY','GBP','CNY','KRW','HKD','SGD','AUD','CAD'];
+const def=()=>({start:0,monthly:9000,daily:300,weekendGeneral:null,foodWeekday:null,foodWeekend:null,pocketLimits:{},from:today(),cur:'TWD',theme:'light',wk:1,notify:true,pauseFrom:null,pauses:[],goalName:'Savings goal',goal:0,surplusChoices:{}});
+function norm(s){const d=def(),o={...d,...s};['start','monthly','daily','goal'].forEach(k=>o[k]=Number.isFinite(+o[k])?+o[k]:d[k]);
+ ['weekendGeneral','foodWeekday','foodWeekend'].forEach(k=>o[k]=optionalLimit(o[k]));
+ o.pocketLimits=Object.fromEntries(MONTH_POCKETS.map(k=>[k,optionalLimit(o.pocketLimits?.[k])]));
+ if(!validDate(o.from))o.from=d.from;o.theme=o.theme=='dark'?'dark':'light';o.wk=+o.wk==0?0:1;o.notify=!!o.notify;o.cur=String(o.cur||'TWD').slice(0,3).toUpperCase();
+ o.pauseFrom=validDate(o.pauseFrom)?o.pauseFrom:null;o.pauses=(Array.isArray(o.pauses)?o.pauses:[]).filter(p=>p&&validDate(p.from)&&validDate(p.to));o.goalName=String(o.goalName||'Savings goal').slice(0,40);o.surplusChoices=o.surplusChoices&&typeof o.surplusChoices=='object'?Object.fromEntries(Object.entries(o.surplusChoices).filter(([k,v])=>validDate(k)&&['carry','savings'].includes(v))):{};return o}
+/* ---------- IndexedDB ---------- */
+let db;const S={tx:[],sav:[],set:null};
+const open=()=>new Promise((ok,no)=>{const q=indexedDB.open('budget-keeper',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('tx',{keyPath:'id'});d.createObjectStore('sav',{keyPath:'id'});d.createObjectStore('meta',{keyPath:'k'})};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const rq=(st,m,f)=>new Promise((ok,no)=>{const t=db.transaction(st,m),q=f(t);t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error||new Error('Database error'))});
+const put=(s,o)=>rq(s,'readwrite',t=>t.objectStore(s).put(o)),del=(s,id)=>rq(s,'readwrite',t=>t.objectStore(s).delete(id)),all=s=>rq(s,'readonly',t=>t.objectStore(s).getAll());
+const replaceAll=(tx,sav,set)=>rq(['tx','sav','meta'],'readwrite',t=>{for(const n of['tx','sav','meta'])t.objectStore(n).clear();tx.forEach(x=>t.objectStore('tx').put(x));sav.forEach(x=>t.objectStore('sav').put(x));t.objectStore('meta').put({k:'set',v:set})});
+const fail=e=>{console.error(e);toast('Database error: '+(e&&e.message||e)+'. Nothing was changed.')};
+async function saveSet(n){try{await put('meta',{k:'set',v:n});S.set=n;render();checkSurplus();return true}catch(e){fail(e);return false}}
+/* ---------- Budget engine ---------- */
+const limitFor=d=>{const s=S.set,v=weekend(d)&&s.weekendGeneral!=null?s.weekendGeneral:s.daily>0?s.daily:s.monthly>0?r2(s.monthly/dim(d)):0;return Number.isFinite(v)?v:0};
+const expenseIn=(bucket,inPeriod)=>sum(S.tx.filter(x=>x.type==='expense'&&!fromSavings(x)&&bucketOf(x)===bucket&&inPeriod(x)),x=>+x.amount);
+const budgetRow=(limit,used)=>[limit,used,limit==null?null:r2(limit-used)];
+const foodBudget=d=>budgetRow(weekend(d)?S.set.foodWeekend:S.set.foodWeekday,expenseIn('food',x=>x.date===d));
+const pocketBudget=(k,m)=>budgetRow(S.set.pocketLimits[k],expenseIn(k,x=>x.date.slice(0,7)===m));
+const savingsBalance=(records,tx)=>r2(sum(records,x=>+x.amount)-sum(tx.filter(fromSavings),x=>+x.amount));
+const paused=d=>{const s=S.set;return !!(s.pauseFrom&&d>=s.pauseFrom)||s.pauses.some(p=>d>=p.from&&d<p.to)};
+function compute(){const s=S.set,t=today(),M={},dailySpend={},monthlySpend={};
+ // Surplus is manual (see settleSurplus). Daily-mode purchases hit the selected day. Monthly-mode purchases are
+ // allocated evenly across every calendar day in their purchase month.
+ // monthlySpend[YYYY-MM] is a running NUMBER (sum of that month's monthly-mode
+ // expenses), never an array. Invalid amounts/dates are skipped so one bad record
+ // can never turn the whole engine into NaN.
+ for(const x of S.tx)if(x&&x.type=='expense'&&validDate(x.date)&&bucketOf(x)==='general'&&!fromSavings(x)){
+  const amt=+x.amount;if(!Number.isFinite(amt))continue;
+  if(x.budgetMode=='monthly'){const k=x.date.slice(0,7);monthlySpend[k]=(monthlySpend[k]||0)+amt}
+  else dailySpend[x.date]=r2((dailySpend[x.date]||0)+amt);
+ }
+ let c=0,d=s.from,n=0;
+ while(d<=t&&n++<4000){const p=paused(d),l=p?0:limitFor(d),a=p?0:r2(l+c),monthlyAllocation=p?0:r2((monthlySpend[d.slice(0,7)]||0)/dim(d)),e=p?0:r2((dailySpend[d]||0)+monthlyAllocation),left=r2(a-e),ch=s.surplusChoices&&s.surplusChoices[d],pending=!p&&left>0&&d<t&&ch!='carry'&&ch!='savings';
+  M[d]={l,a,e,left,p,actual:dailySpend[d]||0,monthlyAllocation,pending};
+  // Carry-over rules: deficit always carries; a surplus carries ONLY if the user chose 'carry'.
+  // Undecided (pending) or 'savings' surplus carries nothing; zero carries nothing.
+  if(!p)c=!Number.isFinite(left)?0:left<0?left:(left>0&&ch=='carry'?left:0);
+  d=addDays(d,1)
+ }
+ return M}
+function tot(){const inc=sum(S.tx.filter(x=>x.type=='income'),x=>x.amount),exp=sum(S.tx.filter(x=>x.type=='expense'),x=>x.amount),sv=savingsBalance(S.sav,S.tx);return{inc,exp,sv,bal:r2(S.set.start+inc-exp-sv)}}
+const fm=n=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:S.set.cur,maximumFractionDigits:2}).format(n)}catch{return S.set.cur+' '+(+n).toFixed(2)}};
+const weekStart=d=>addDays(d,-((parse(d).getDay()-S.set.wk+7)%7));
+/* ---------- UI helpers ---------- */
+let view='dash',F={q:'',type:'',cat:'',from:'',to:'',sort:'new'},CAL={m:today().slice(0,7),sel:today()},V={},busy=0,inst=null,OFF=false;
+const NAV=[['dash','▦','Dashboard'],['tx','☰','Transactions'],['bud','◷','Budget'],['sav','◎','Savings'],['stats','▮','Statistics'],['set','⚙','Settings']];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3500)};
+const dlg=h=>{$('#dlg').innerHTML=h;$('#dlg').showModal()},closeDlg=()=>$('#dlg').close();
+function render(){document.body.dataset.theme=S.set.theme;$('#app').innerHTML=V[view]();$('#nav').innerHTML=NAV.map(n=>`<button class="${n[0]==view?'on':''}" onclick="go('${n[0]}')"><b>${n[1]}</b>${n[2]}</button>`).join('');$('#fab').hidden=!(view=='dash'||view=='tx')}
+const go=v=>{view=v;render();scrollTo(0,0)};
+const sorted=(a,d)=>[...a].sort((p,q)=>(p.date<q.date?-1:p.date>q.date?1:(p.ts||0)-(q.ts||0))*(d=='old'?1:-1));
+const row=x=>`<div class=row onclick="txForm('${x.id}')"><div><b>${esc(x.name)}</b><br><small>${esc(x.cat)} · ${x.date}${x.type=='expense'?(fromSavings(x)?' · Paid from savings':bucketOf(x)!=='general'?' · '+POCKETS[bucketOf(x)]:x.budgetMode=='monthly'?' · Monthly allocation':' · Daily budget'):''}${x.note?' · '+esc(x.note):''}</small></div><b class="${x.type=='income'?'ok':'bad'}">${x.type=='income'?'+':'−'}${fm(x.amount)}</b></div>`;
+const pocketLine=(name,[limit,used,left])=>`<div class="row pocket-line"><div><b>${esc(name)}</b><br><small>${fm(used)} used${limit==null?' · no limit set':' of '+fm(limit)}</small></div><b class="${left<0?'bad':'ok'}">${left==null?'—':fm(left)+' left'}</b></div>`;
+const pocketsCard=(d,showMonth=true)=>{const m=d.slice(0,7);
+ const tx=S.tx.filter(x=>x.type==='expense'&&x.date.slice(0,7)===m),paid=sum(tx.filter(fromSavings),x=>+x.amount);
+ return `<div class=card><h2>Separate Budgets</h2>${pocketLine(weekend(d)?'Meals · weekend':'Meals · weekday',foodBudget(d))}
+ ${showMonth?`<h3>Monthly pockets · ${m}</h3>${MONTH_POCKETS.map(k=>pocketLine(POCKETS[k],pocketBudget(k,m))).join('')}<p><b>Total spent this month:</b> ${fm(sum(tx,x=>+x.amount))} <small>(${fm(paid)} paid from savings)</small></p><button class="btn s" onclick="go('set')">Set budget limits</button>`:''}</div>`;};
+const stat=(l,v,c='')=>`<div class=card><small>${l}</small><div class="${c}" style="font-size:20px;font-weight:700">${v}</div></div>`;
+const bars=(items,cls='')=>{const mx=Math.max(1,...items.flatMap(i=>i.v));return`<div class="chart ${cls}">${items.map(i=>`<div class=col><div class=bs>${i.v.map((v,k)=>`<i class=b${k} style="height:${v/mx*100}%" title="${esc(fm(v))}"></i>`).join('')}</div><small>${esc(i.l)}</small></div>`).join('')}</div>`};
+const months=n=>{const o=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);o.push(ymd(d).slice(0,7))}return o};
+/* ---------- Views ---------- */
+V.dash=()=>{const T=tot(),t=today(),m=compute()[t],s=S.set;let b;
+ if(m&&!m.p){const pct=m.a>0?Math.min(100,m.e/m.a*100):m.e>0?100:0,c=m.e>m.a||m.left<0?'bad':pct>=80?'warn':'ok',adj=r2(m.a-m.l);
+  b=`<div class=grid style="gap:8px"><div><small>Today's Budget</small><br><b>${fm(m.a)}</b></div><div><small>Budget Used</small><br><b>${fm(m.e)}</b><small>Actual purchases: ${fm(m.actual)}</small></div><div><small>Remaining Daily Budget</small><br><b class=${m.left<0?'bad':'ok'}>${fm(m.left)}</b></div></div><div class=bar style="margin:12px 0 6px"><i class=${c} style="width:${pct}%"></i></div><small>${Math.round(pct)}% used · base ${fm(m.l)} ${adj<0?'−':'+'} carry-over ${fm(Math.abs(adj))}</small>`}
+ else b=`<p class=mut>${m&&m.p?'Your daily budget is paused.':'Your daily budget starts on '+s.from+'.'}</p>`;
+ const rec=sorted(S.tx,'new').slice(0,5);
+ return`<h1>Dashboard</h1><div class="card hero"><small>Total Balance</small><div class=big>${fm(T.bal)}</div></div>
+<div class=grid>${stat('Total Income',fm(T.inc),'ok')}${stat('Total Expenses',fm(T.exp),'bad')}${stat('Total Savings',fm(T.sv))}</div>
+<div class=card><h2>Daily Budget</h2>${b}${pendingNote()}</div>
+${pocketsCard(t)}<div class=card><h2>Recent Transactions</h2>${rec.length?rec.map(row).join('')+`<div class=fx><button class="btn s" onclick="go('tx')">View all</button></div>`:'<p class=mut>No transactions yet. Tap + to add your first one.</p>'}</div>`};
+const listHtml=()=>{const q=F.q.toLowerCase(),a=sorted(S.tx.filter(x=>(!F.type||x.type==F.type)&&(!F.cat||x.cat==F.cat)&&(!F.from||x.date>=F.from)&&(!F.to||x.date<=F.to)&&(!q||(x.name+' '+x.note+' '+x.cat).toLowerCase().includes(q))),F.sort);
+ return a.length?a.slice(0,300).map(row).join('')+(a.length>300?`<p class=mut>Showing the first 300 of ${a.length}. Narrow the filters to see more.</p>`:''):'<p class=mut>No transactions found.</p>'};
+const flt=()=>{$('#list').innerHTML=listHtml()};
+V.tx=()=>{const t=today(),ws=weekStart(t),ms=t.slice(0,7);
+ const per=(l,f)=>{const a=S.tx.filter(f);return`<div class=card><small>${l}</small><div class=ok>+${fm(sum(a.filter(x=>x.type=='income'),x=>x.amount))}</div><div class=bad>−${fm(sum(a.filter(x=>x.type=='expense'),x=>x.amount))}</div></div>`};
+ return`<h1>Transactions</h1><div class=grid>${per('Today',x=>x.date==t)}${per('This week',x=>x.date>=ws&&x.date<=addDays(ws,6))}${per('This month',x=>x.date.startsWith(ms))}</div>
+<div class=card><input placeholder="Search transactions" value="${esc(F.q)}" oninput="F.q=this.value;flt()">
+<div class=fx><select onchange="F.type=this.value;flt()"><option value="">All types</option><option value=income ${F.type=='income'?'selected':''}>Income</option><option value=expense ${F.type=='expense'?'selected':''}>Expense</option></select>
+<select onchange="F.cat=this.value;flt()"><option value="">All categories</option>${[...INC,...EXP].map(c=>`<option ${F.cat==c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+<div class=fx><div><label>From</label><input type=date value="${F.from}" onchange="F.from=this.value;flt()"></div><div><label>To</label><input type=date value="${F.to}" onchange="F.to=this.value;flt()"></div>
+<div><label>Sort</label><select onchange="F.sort=this.value;flt()"><option value=new>Newest first</option><option value=old ${F.sort=='old'?'selected':''}>Oldest first</option></select></div></div></div>
+<div class=card id=list>${listHtml()}</div>`};
+const calGo=n=>{const d=parse(CAL.m+'-01');d.setMonth(d.getMonth()+n);CAL.m=ymd(d).slice(0,7);render()};
+V.bud=()=>{const M=compute(),t=today(),s=S.set,m=M[t],first=CAL.m+'-01',off=(parse(first).getDay()-s.wk+7)%7,W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ let cells=W.map((_,i)=>`<div class=h>${W[(i+s.wk)%7]}</div>`).join('')+'<div style="background:none"></div>'.repeat(off);
+ for(let i=1;i<=dim(first);i++){const d=CAL.m+'-'+pad(i),I=M[d],has=S.tx.some(x=>x.date==d);cells+=`<div class="${I&&!I.p?(I.e>I.a?'r':'g'):''} ${d==CAL.sel?'sel':''} ${d==t?'t':''}" onclick="CAL.sel='${d}';render()">${i}<br>${has?'•':'&nbsp;'}</div>`}
+ const I=M[CAL.sel],a=S.tx.filter(x=>x.date==CAL.sel),inc=sum(a.filter(x=>x.type=='income'),x=>x.amount),ex=sum(a.filter(x=>x.type=='expense'),x=>x.amount);
+ const hist=[];for(let i=0;i<7;i++){const d=addDays(t,-i);if(M[d])hist.push(`<div class=row style="cursor:default"><span>${d.slice(5)}</span><span>${fm(M[d].a)}</span><span>${fm(M[d].e)}</span><b class=${M[d].left<0?'bad':'ok'}>${fm(M[d].left)}</b></div>`)}
+ return`<h1>Daily Budget</h1><div class=card><div class=grid style="gap:8px"><div><small>Today's budget</small><br><b>${m&&!m.p?fm(m.a):'—'}</b></div><div><small>Remaining</small><br><b class=${m&&m.left<0?'bad':'ok'}>${m&&!m.p?fm(m.left):'—'}</b></div></div>
+<p class=mut>Each day: base budget + any deficit carried from the previous day + any surplus you chose to carry − daily purchases − monthly allocations. Remaining budget from a completed day is only carried or moved to savings when you decide. Monthly-mode purchases are divided by the actual number of calendar days in that month (28, 29, 30 or 31) and allocated across that month's daily budgets. Adding or editing a purchase recalculates that month. ${s.pauseFrom?' <b>Budget is paused.</b>':''}</p>
+<div class=fx><button class="btn s" onclick="pauseToggle()">${s.pauseFrom?'Resume budget':'Pause budget'}</button><button class="btn s" onclick="resetBudget()">Reset budget</button><button class="btn s" onclick="go('set')">Edit limits</button></div></div>
+<div class=card><div class=row style="cursor:default"><button class="btn s" onclick="calGo(-1)">‹</button><b style="align-self:center">${CAL.m}</b><button class="btn s" onclick="calGo(1)">›</button></div><div class=cal>${cells}</div><small>Green = within limit · Red = over limit · • = has transactions</small></div>
+<div class=card><h2>${CAL.sel}</h2><div class=grid style="gap:8px"><div><small>Income</small><br><b class=ok>${fm(inc)}</b></div><div><small>Actual purchases</small><br><b class=bad>${fm(ex)}</b></div><div><small>Daily budget</small><br><b>${I&&!I.p?fm(I.a):'—'}</b></div><div><small>Budget usage</small><br><b>${I&&!I.p?fm(I.e):'—'}</b></div><div><small>Monthly allocation</small><br><b>${I&&!I.p?fm(I.monthlyAllocation):'—'}</b></div><div><small>Remaining</small><br><b class=${I&&I.left<0?'bad':'ok'}>${I&&!I.p?fm(I.left):'—'}</b></div></div>
+${I&&I.pending?`<div style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px"><b>What would you like to do with this day's leftover (${fm(I.left)})?</b><p class=mut>Choose whether to keep it in the next day's budget or move it into savings. This can only be settled for a completed day.</p><div class=fx><button class="btn s" onclick="settleSurplus('carry','${CAL.sel}')">Carry to next day</button><button class=btn onclick="settleSurplus('savings','${CAL.sel}')">Move to savings</button></div></div>`:''}
+${S.set.surplusChoices[CAL.sel]?`<p class=ok><b>Surplus decision:</b> ${S.set.surplusChoices[CAL.sel]=='savings'?'Moved to savings':'Carried to the next day'}.</p>`:''}
+<p>${I?(I.p?'Budget paused this day.':I.e>I.a?'<b class=bad>Over the limit</b>':'<b class=ok>Within the limit</b>'):'<span class=mut>No budget calculated for this date.</span>'}</p>${a.map(row).join('')||'<p class=mut>No transactions.</p>'}<div class=fx><button class=btn onclick="txForm('','${CAL.sel}')">Add transaction</button></div></div>
+${pocketsCard(CAL.sel)}<div class=card><h2>Last 7 days</h2><div class=row style="cursor:default"><small>Date</small><small>Budget</small><small>Budget used</small><small>Left</small></div>${hist.join('')||'<p class=mut>Nothing yet.</p>'}</div>`};
+V.sav=()=>{const s=S.set,cur=savingsBalance(S.sav,S.tx),spends=sorted(S.tx.filter(fromSavings),'new'),pct=s.goal>0?Math.max(0,Math.min(100,cur/s.goal*100)):0;
+ return`<h1>Savings</h1><div class="card hero"><small>Current Savings</small><div class=big>${fm(cur)}</div></div>
+<div class=card><h2>Purchases paid from savings</h2><p class=mut>Choose “Savings” in Add Transaction to spend from this balance. Withdraw returns money to regular balance without recording a purchase.</p>${spends.length?spends.map(row).join(''):'<p class=mut>No purchases yet.</p>'}</div>
+<div class=card><h2>${esc(s.goalName)}</h2>${s.goal>0?`<div class=bar><i style="width:${pct}%"></i></div><p>${pct.toFixed(1)}% complete · ${fm(Math.max(0,r2(s.goal-cur)))} to go (target ${fm(s.goal)})</p>`:'<p class=mut>Set a goal below.</p>'}
+<div class=fx><button class=btn onclick="savForm(1)">Add money</button><button class="btn s" onclick="savForm(-1)">Withdraw</button></div>
+<label>Goal name</label><input id=g-name maxlength=40 value="${esc(s.goalName)}"><label>Target amount</label><input id=g-amt type=number min=0 step=any value="${s.goal||''}"><div class=fx><button class="btn s" onclick="saveGoal()">Save goal</button></div>
+<small>Savings transfers are separate from expenses and never affect your daily budget. They are taken out of / returned to your balance.</small></div>
+<div class=card><h2>History</h2>${sorted(S.sav,'new').map(x=>`<div class=row style="cursor:default"><div><b>${x.amount>0?'Deposit':'Withdrawal'}</b><br><small>${x.date}${x.note?' · '+esc(x.note):''}</small></div><div><b class=${x.amount>0?'ok':'bad'}>${x.amount>0?'+':'−'}${fm(Math.abs(x.amount))}</b> <button class="btn s" style="padding:4px 9px" onclick="delSav('${x.id}')">✕</button></div></div>`).join('')||'<p class=mut>No savings records yet.</p>'}</div>`};
+V.stats=()=>{const t=today(),M=compute(),ms=t.slice(0,7),ex={};S.tx.forEach(x=>{if(x.type=='expense')ex[x.date]=r2((ex[x.date]||0)+x.amount)});
+ const day=[];for(let i=13;i>=0;i--){const d=addDays(t,-i);day.push({l:d.slice(8),v:[ex[d]||0]})}
+ const wk=[];for(let i=7;i>=0;i--){const w=addDays(weekStart(t),-7*i);wk.push({l:w.slice(5),v:[sum(S.tx.filter(x=>x.type=='expense'&&weekStart(x.date)==w),x=>x.amount)]})}
+ const mo=months(6).map(m=>({l:m.slice(5),v:[sum(S.tx.filter(x=>x.type=='income'&&x.date.startsWith(m)),x=>x.amount),sum(S.tx.filter(x=>x.type=='expense'&&x.date.startsWith(m)),x=>x.amount)]}));
+ const cat={};S.tx.filter(x=>x.type=='expense'&&x.date.startsWith(ms)).forEach(x=>cat[x.cat]=r2((cat[x.cat]||0)+x.amount));const ce=Object.entries(cat).sort((a,b)=>b[1]-a[1]),ct=sum(ce,e=>e[1]),P=['#4f8ef7','#16a34a','#d9a406','#dc2626','#8b5cf6','#0ea5e9','#f97316','#14b8a6','#ec4899'];
+ let acc=0;const grad=ce.map((e,i)=>{const a=acc/ct*100;acc+=e[1];return`${P[i%9]} ${a}% ${acc/ct*100}%`}).join(',');
+ const sv=months(6).map(m=>({l:m.slice(5),v:[Math.max(0,savingsBalance(S.sav.filter(x=>x.date.slice(0,7)<=m),S.tx.filter(x=>x.date.slice(0,7)<=m)))]})),cur=savingsBalance(S.sav,S.tx),g=S.set.goal;
+ const ins=[],y=addDays(t,-1);
+ if(ex[y]>0){const p=Math.round(((ex[t]||0)-ex[y])/ex[y]*100);ins.push(p<=0?`You spent ${-p}% less than yesterday.`:`You spent ${p}% more than yesterday.`)}
+ if(ce.length)ins.push(`${ce[0][0]} is your highest spending category this month.`);
+ let ov=0;for(let d=weekStart(t);d<=t;d=addDays(d,1))if(M[d]&&!M[d].p&&M[d].e>M[d].a)ov++;ins.push(ov?`You exceeded your daily budget ${ov} time${ov>1?'s':''} this week.`:'You have not exceeded your daily budget this week.');
+ const me=sum(S.tx.filter(x=>x.type=='expense'&&x.date.startsWith(ms)),x=>x.amount),mb=S.set.monthly;
+ if(mb>0)ins.push(me<=mb*(+t.slice(8)/dim(t))?'You are on track with your monthly budget.':me>mb?'You have gone over your monthly budget.':'You are spending faster than your monthly budget pace.');
+ return`<h1>Statistics</h1><div class=card><h2>Insights</h2>${ins.map(i=>`<p style="margin:6px 0">• ${esc(i)}</p>`).join('')}</div>
+<div class=card><h2>Daily spending (14 days)</h2>${bars(day)}</div><div class=card><h2>Weekly spending (8 weeks)</h2>${bars(wk)}</div>
+<div class=card><h2>Income vs. expenses</h2>${bars(mo,'two')}<small><span class=ok>■</span> Income <span class=bad>■</span> Expenses</small></div>
+<div class=card><h2>Spending by category (this month)</h2>${ce.length?`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class=donut style="background:conic-gradient(${grad})"></div><div style="flex:1;min-width:150px">${ce.map((e,i)=>`<div class=row style="cursor:default;padding:4px 0"><span style="color:${P[i%9]}">■ ${esc(e[0])}</span><span>${fm(e[1])} · ${Math.round(e[1]/ct*100)}%</span></div>`).join('')}</div></div>`:'<p class=mut>No expenses this month.</p>'}</div>
+<div class=card><h2>Savings progress</h2>${g>0?`<div class=bar><i style="width:${Math.max(0,Math.min(100,cur/g*100))}%"></i></div><p>${fm(cur)} of ${fm(g)}</p>`:''}${bars(sv)}</div>`};
+V.set=()=>{const s=S.set,standalone=matchMedia('(display-mode: standalone)').matches;
+ return`<h1>Settings</h1><div class=card><label>Currency</label><select id=s-cur>${[...new Set([s.cur,...CUR])].map(c=>`<option ${c==s.cur?'selected':''}>${c}</option>`).join('')}</select>
+<label>Starting balance</label><input id=s-start type=number step=any value="${s.start}"><h2>Separate budget limits</h2><label for=s-daily>General · weekday (0 = monthly budget ÷ days in month)</label><input id=s-daily type=number min=0 step=any value="${s.daily}">
+<label for=s-weekend>General · weekend</label><input id=s-weekend type=number min=0 step=.01 value="${s.weekendGeneral??''}" placeholder="Same as weekday if blank">
+<label for=s-food-weekday>Meals · weekday</label><input id=s-food-weekday type=number min=0 step=.01 value="${s.foodWeekday??''}" placeholder="No limit if blank">
+<label for=s-food-weekend>Meals · weekend</label><input id=s-food-weekend type=number min=0 step=.01 value="${s.foodWeekend??''}" placeholder="No limit if blank">
+<h3>Monthly pockets</h3><small>Leave blank to track spending without setting a cap. These limits do not move money out of your balance.</small>
+${MONTH_POCKETS.map(k=>`<label for=s-p-${k}>${POCKETS[k]} · monthly</label><input id=s-p-${k} type=number min=0 step=.01 value="${s.pocketLimits[k]??''}" placeholder="No limit if blank">`).join('')}
+<label>Monthly budget</label><input id=s-monthly type=number min=0 step=any value="${s.monthly}"><label>Budget start date</label><input id=s-from type=date value="${s.from}">
+<label>Theme</label><select id=s-theme><option value=light>Light Mode</option><option value=dark ${s.theme=='dark'?'selected':''}>Dark Mode</option></select>
+<label>First day of the week</label><select id=s-wk><option value=1>Monday</option><option value=0 ${s.wk==0?'selected':''}>Sunday</option></select>
+<label><input type=checkbox id=s-notify style="width:auto" ${s.notify?'checked':''}> Show budget alerts when I add an expense</label><div class=fx><button class=btn onclick="saveSettings()">Save settings</button></div></div>
+<div class=card><h2>Your data</h2><p class=mut>${S.tx.length} transactions · ${S.sav.length} savings records. Stored only on this device (IndexedDB). ${S.persist?'Storage is marked persistent.':''}</p>
+<div class=fx><button class="btn s" onclick="exportJson()">Export JSON backup</button><button class="btn s" onclick="exportCsv()">Export CSV</button></div>
+<div class=fx><button class="btn s" onclick="$('#imp').click()">Restore from JSON</button><button class="btn d" onclick="resetData()">Delete all data</button></div></div>
+<div class=card><h2>App</h2><p>${OFF?'<b class=ok>✓ Offline-ready</b> — app files are cached on this device.':'<b class=warn>Not cached yet</b> — keep this page open while online once.'}</p>${standalone?'<p class=mut>Running as an installed app.</p>':inst?`<div class=fx><button class=btn onclick="installApp()">Install on this device</button></div>`:'<p class=mut>To install: browser menu → “Install app” / “Add to Home screen”.</p>'}</div>`};
+/* ---------- Actions ---------- */
+/* ---------- Smart transaction-name autocomplete ----------
+   Suggestions are DERIVED from the saved transactions (no extra store, nothing to migrate or keep in sync;
+   JSON backup/restore and offline carry them automatically). Rebuilt each time the form opens, so a name
+   saved a moment ago is available immediately. Names are de-duplicated by trimmed, space-collapsed,
+   case-insensitive text; the spelling of the most recent use is shown. */
+const NS={idx:[],sel:-1,list:[],touched:false};
+const nsNorm=v=>String(v==null?'':v).replace(/\s+/g,' ').trim().toLowerCase();
+function nsBuild(){const m=new Map();
+ for(const t of S.tx){if(!t||typeof t.name!='string')continue;const k=nsNorm(t.name);if(!k)continue;
+  const ty=t.type=='income'?'income':'expense',when=Number.isFinite(+t.ts)&&+t.ts>0?+t.ts:(Date.parse(t.date)||0);
+  let e=m.get(k);if(!e){e={k,name:'',n:0,last:-1,ty:{expense:0,income:0}};m.set(k,e)}
+  e.n++;e.ty[ty]++;if(when>=e.last){e.last=when;e.name=t.name.replace(/\s+/g,' ').trim()}}
+ NS.idx=[...m.values()];NS.sel=-1;NS.list=[];NS.touched=false}
+function nsMatch(q,type){const k=nsNorm(q);if(!k)return[];const out=[];
+ for(const e of NS.idx){const tier=e.k.startsWith(k)?0:(' '+e.k).includes(' '+k)?1:(k.length>=2&&e.k.includes(k))?2:-1;if(tier<0)continue;
+  out.push({e,tier,own:e.ty[type]>0?0:1})}
+ // same-type names first, then better match, then most used, then most recent, then A-Z
+ out.sort((a,b)=>a.own-b.own||a.tier-b.tier||b.e.n-a.e.n||b.e.last-a.e.last||a.e.name.localeCompare(b.e.name));
+ const res=out.map(o=>o.e);
+ return res.length==1&&res[0].k==k&&res[0].name==String(q).replace(/\s+/g,' ').trim()?[]:res.slice(0,6)}
+function nsShow(){const inp=$('#f-name'),box=$('#nsg');if(!inp||!box)return;
+ NS.list=nsMatch(inp.value,$('#f-type').value);NS.sel=-1;
+ if(!NS.list.length){box.hidden=true;box.innerHTML='';inp.setAttribute('aria-expanded','false');return}
+ box.innerHTML=NS.list.map((e,i)=>`<div role=option data-i="${i}" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="nsPick(${i})"><b>${esc(e.name)}</b><small>${e.n}×</small></div>`).join('');
+ box.hidden=false;inp.setAttribute('aria-expanded','true')}
+function nsHide(){const box=$('#nsg'),inp=$('#f-name');if(box){box.hidden=true;box.innerHTML=''}if(inp)inp.setAttribute('aria-expanded','false');NS.list=[];NS.sel=-1}
+function nsInput(){NS.touched=true;nsShow()}
+function nsPick(i){const e=NS.list[i],inp=$('#f-name');if(!e||!inp)return;inp.value=e.name;nsHide();const a=$('#f-amt');if(a)a.focus()}
+function nsKey(ev){const box=$('#nsg');if(!box||box.hidden||!NS.list.length)return;
+ const mv=d=>{NS.sel=(NS.sel+d+NS.list.length)%NS.list.length;[...box.children].forEach((c,i)=>c.classList.toggle('on',i==NS.sel))};
+ if(ev.key=='ArrowDown'){ev.preventDefault();mv(1)}else if(ev.key=='ArrowUp'){ev.preventDefault();mv(-1)}
+ else if(ev.key=='Enter'&&NS.sel>=0){ev.preventDefault();nsPick(NS.sel)}else if(ev.key=='Escape'){ev.preventDefault();nsHide()}}
+const nsBlur=()=>setTimeout(()=>{const i=$('#f-name');if(i&&document.activeElement!==i)nsHide()},150);  // never hides while the field is focused (avoids stale-timer races)
+function txForm(id,date){const x=id?S.tx.find(t=>t.id==id):{type:'expense',name:'',amount:'',cat:'',date:date||today(),note:''};if(!x)return;
+ dlg(`<h2>${id?'Edit':'Add'} Transaction</h2><label>Type</label><select id=f-type onchange="catOpts();txTypeChange()"><option value=expense>Expense</option><option value=income ${x.type=='income'?'selected':''}>Income</option></select>
+<label>Name</label><input id=f-name maxlength=60 autocomplete=off autocapitalize=sentences role=combobox aria-autocomplete=list aria-controls=nsg aria-expanded=false value="${esc(x.name)}" oninput="nsInput()" onkeydown="nsKey(event)" onblur="nsBlur()"><div id=nsg role=listbox hidden></div><label>Amount</label><input id=f-amt type=number inputmode=decimal min=0 step=any value="${x.amount}"><label>Category</label><select id=f-cat></select>
+<div id=f-funding-wrap><label for=f-bucket>Budget pocket</label><select id=f-bucket onchange="txTypeChange()">${Object.entries(POCKETS).map(([k,v])=>`<option value="${k}" ${bucketOf(x)===k?'selected':''}>${v}</option>`).join('')}</select>
+<label for=f-funding>Pay from</label><select id=f-funding onchange="txTypeChange()"><option value=budget>Selected budget</option><option value=savings ${fromSavings(x)?'selected':''}>Savings</option></select>
+<small id=f-funding-note></small></div>
+<div id=budget-mode-wrap><label>Which budget should this purchase use?</label><select id=f-budget-mode><option value=daily ${x.budgetMode!='monthly'?'selected':''}>Today's budget — charge the full amount today</option><option value=monthly ${x.budgetMode=='monthly'?'selected':''}>This month's budget — spread it across the month's days</option></select><small>Monthly allocation is amount ÷ actual days in that month (including leap years).</small></div>
+<label>Date</label><input id=f-date type=date value="${x.date}"><label>Notes (optional)</label><textarea id=f-note rows=2 maxlength=200>${esc(x.note)}</textarea>
+<div class=fx><button class=btn onclick="saveTx('${id||''}')">Save</button><button class="btn s" onclick="closeDlg()">Cancel</button>${id?`<button class="btn d" onclick="delTx('${id}')">Delete</button>`:''}</div>`);catOpts(x.cat);txTypeChange();nsBuild()}
+const catOpts=c=>{$('#f-cat').innerHTML=($('#f-type').value=='income'?INC:EXP).map(k=>`<option ${k==c?'selected':''}>${esc(k)}</option>`).join('')};
+function txTypeChange(){
+ const expense=$('#f-type').value==='expense',bucket=$('#f-bucket').value,savings=$('#f-funding').value==='savings';
+ $('#f-funding-wrap').hidden=!expense;
+ $('#budget-mode-wrap').hidden=!expense||savings||bucket!=='general';
+ $('#f-funding-note').textContent=savings?`Paid from savings only. Current savings: ${fm(savingsBalance(S.sav,S.tx))}.`:bucket==='food'?'Uses the meal limit for the transaction date.':bucket==='general'?'Uses the general budget.':'Uses this pocket for the transaction month.';
+ if(NS.touched)nsShow();
+}
+// Serialize writes that could spend savings; the debit is the expense itself, never a duplicate savings record.
+function savingsWrite(store,mode,record){
+ return new Promise((ok,no)=>{
+  const t=db.transaction(['tx','sav'],'readwrite'),tr=t.objectStore('tx'),sv=t.objectStore('sav'),a=tr.getAll(),b=sv.getAll();
+  let refused=false;
+  const apply=()=>{if(a.readyState!=='done'||b.readyState!=='done'||a.error||b.error)return;
+   const rows=store==='tx'?a.result:b.result,prev=rows.find(x=>x.id===record.id);
+   const next=rows.filter(x=>x.id!==record.id);if(mode==='put')next.push(record);
+   const nextValue=savingsBalance(store==='sav'?next:b.result,store==='tx'?next:a.result);
+   const debit=store==='tx'?mode==='put'&&fromSavings(record):mode==='put'?record.amount<0:prev?.amount>0;
+   if(debit&&nextValue<0){refused=true;return;}
+   const target=store==='tx'?tr:sv;if(mode==='put')target.put(record);else target.delete(record.id);
+  };
+  a.onsuccess=b.onsuccess=apply;t.oncomplete=()=>ok(!refused);t.onabort=()=>no(t.error||new Error('Database error'));
+ });
+}
+async function saveTx(id){if(busy)return;const type=$('#f-type').value,name=$('#f-name').value.trim(),amount=r2($('#f-amt').value),cat=$('#f-cat').value,date=$('#f-date').value,note=$('#f-note').value.trim(),bucket=type==='expense'?$('#f-bucket').value:'general',funding=type==='expense'?$('#f-funding').value:'budget',
+ budgetMode=bucket==='general'&&funding==='budget'&&type==='expense'?($('#f-budget-mode')?.value||'daily'):'daily';
+ if(!name)return toast('Please enter a name.');if(!(amount>0&&amount<1e9))return toast('Enter an amount greater than 0.');if(!validDate(date))return toast('Choose a valid date.');if(!(type=='income'?INC:EXP).includes(cat))return toast('Choose a category.');
+ if(!id&&S.tx.some(t=>t.type==type&&t.name==name&&t.amount==amount&&t.date==date)&&!confirm('An identical transaction already exists. Add it anyway?'))return;
+ busy=1;try{const old=S.tx.find(t=>t.id==id),o={id:id||uid(),type,name,amount,cat,date,note,budgetMode,bucket,funding,ts:old?old.ts:Date.now()};if(!await savingsWrite('tx','put',o)){toast('Not enough savings for this purchase.');return;} if(old)Object.assign(old,o);else S.tx.push(o);closeDlg();render();toast('Saved.');if(type==='expense'&&bucket==='general'&&funding==='budget')alertBudget();checkSurplus()}catch(e){fail(e)}finally{busy=0}}
+async function delTx(id){if(!confirm('Delete this transaction? This cannot be undone.'))return;try{await del('tx',id);S.tx=S.tx.filter(t=>t.id!=id);closeDlg();render();toast('Deleted. Budgets recalculated.');checkSurplus()}catch(e){fail(e)}}
+function alertBudget(){if(!S.set.notify)return;const m=compute()[today()];if(!m||m.p)return;if(m.e>m.a)toast(`Over today's adjusted budget by ${fm(m.e-m.a)}. The deficit carries forward.`);else if(m.a>0&&m.e>=m.a*.8)toast(`Careful: only ${fm(m.left)} left today.`)}
+/* ---------- Manual daily surplus management ---------- */
+let settling=0,deferred=false,SURP=null,lastDay=today();
+// Atomic: re-reads the stored settings INSIDE the transaction, refuses if the day is already settled
+// (e.g. from another tab), and writes the savings record + decision together or not at all.
+// The savings record id is deterministic, so a repeat can only overwrite, never duplicate.
+const settleTx=(date,choice,amount)=>new Promise((ok,no)=>{const t=db.transaction(['sav','meta'],'readwrite'),r={done:false},g=t.objectStore('meta').get('set');
+ g.onsuccess=()=>{const cur=g.result&&g.result.v?norm(g.result.v):S.set;
+  if(cur.surplusChoices&&cur.surplusChoices[date]){r.cur=cur;return}
+  const next={...cur,surplusChoices:{...cur.surplusChoices,[date]:choice}};
+  if(choice=='savings'){r.entry={id:'surplus-'+date,amount,date,note:'Daily budget surplus transferred to savings'};t.objectStore('sav').put(r.entry)}
+  t.objectStore('meta').put({k:'set',v:next});r.done=true;r.next=next};
+ t.oncomplete=()=>ok(r);t.onerror=t.onabort=()=>no(t.error||new Error('Database error'))});
+async function settleSurplus(choice,date,ask=true){
+ if(settling||(choice!='carry'&&choice!='savings'))return false;
+ const m=compute()[date];if(!m||m.p||date>=today()||!(m.left>0))return toast('Only a positive leftover from a completed day can be settled.'),false;
+ if(S.set.surplusChoices[date])return toast('This day has already been settled.'),false;
+ if(choice=='savings'&&ask&&!confirm(`Move ${fm(m.left)} from ${date}'s leftover into savings?`))return false;
+ settling=1;
+ try{const r=await settleTx(date,choice,m.left);
+  if(!r.done){S.set=r.cur;S.sav=await all('sav');render();toast('This day was already settled.');return false}
+  S.set=r.next;if(r.entry&&!S.sav.some(x=>x.id==r.entry.id))S.sav.push(r.entry);render();
+  toast(choice=='savings'?`${fm(m.left)} moved to savings.`:`${fm(m.left)} will carry forward.`);return true}
+ catch(e){fail(e);return false}finally{settling=0}}
+const surplusDays=()=>{const M=compute();return Object.keys(M).filter(d=>M[d].pending).sort()};
+// Shows the oldest unresolved day. Re-computed every time, because each decision changes later days.
+function checkSurplus(force){if(!db||!S.set)return;if(force)deferred=false;if(deferred||settling)return;
+ const D=$('#dlg');if(D.open&&!SURP)return;
+ const list=surplusDays();if(!list.length){if(SURP){SURP=null;D.close()}return}
+ const date=list[0],m=compute()[date],amt=fm(m.left),y=date==addDays(today(),-1);SURP=date;
+ D.innerHTML=`<h2>${y?"Yesterday's remaining budget":'Remaining budget to settle'}</h2>
+<p>${y?"What would you like to do with yesterday's remaining budget?":`What would you like to do with the remaining budget from <b>${esc(date)}</b>?`}</p>
+<div style="padding:12px;border:1px solid var(--line);border-radius:12px;margin:10px 0"><small>Completed day</small><div><b>${esc(date)}</b></div><small>Remaining budget</small><div class=ok style="font-size:26px;font-weight:700">${amt}</div></div>
+${list.length>1?`<small>Day 1 of ${list.length} waiting for a decision — oldest first.</small>`:''}
+<div class=fx><button class=btn style="flex-basis:100%" onclick="surpChoose('carry')">Carry to next day</button></div><small>Adds ${amt} to the budget of ${esc(addDays(date,1))}.</small>
+<div class=fx style="margin-top:8px"><button class=btn style="flex-basis:100%" onclick="surpChoose('savings')">Move to savings</button></div><small>Transfers ${amt} into Savings. It is not carried into the next day.</small>
+<div class=fx><button class="btn s" style="flex-basis:100%" onclick="surpLater()">Decide later</button></div>`;
+ if(!D.open)D.showModal()}
+async function surpChoose(c){const d=SURP;if(!d||settling)return;await settleSurplus(c,d,false);checkSurplus()}
+const surpLater=()=>{deferred=true;SURP=null;closeDlg()};
+const pendingNote=()=>{const n=surplusDays().length;return n?`<p class=warn style="margin:12px 0 0"><b>${n} day${n>1?'s':''} of remaining budget ${n>1?'are':'is'} waiting for your decision.</b></p><div class=fx><button class="btn s" onclick="checkSurplus(true)">Decide now</button></div>`:''};
+function dayCheck(){if(!S.set||!db)return;const t=today();if(t!=lastDay){lastDay=t;deferred=false;render()}checkSurplus()}
+function savForm(k){dlg(`<h2>${k>0?'Add money to savings':'Withdraw from savings'}</h2><label>Amount</label><input id=v-amt type=number inputmode=decimal min=0 step=any><label>Date</label><input id=v-date type=date value="${today()}"><label>Note (optional)</label><input id=v-note maxlength=100>
+<div class=fx><button class=btn onclick="saveSav(${k})">Save</button><button class="btn s" onclick="closeDlg()">Cancel</button></div>`)}
+async function saveSav(k){if(busy)return;const a=r2($('#v-amt').value),date=$('#v-date').value;if(!(a>0&&a<1e9))return toast('Enter an amount greater than 0.');if(!validDate(date))return toast('Choose a valid date.');
+ busy=1;try{const o={id:uid(),amount:k*a,date,note:$('#v-note').value.trim()};if(!await savingsWrite('sav','put',o)){toast('You cannot withdraw more than your current savings.');return;}S.sav.push(o);closeDlg();render();toast('Saved.')}catch(e){fail(e)}finally{busy=0}}
+async function delSav(id){const x=S.sav.find(s=>s.id==id);if(!x||!confirm('Delete this savings record?'))return;try{if(!await savingsWrite('sav','delete',x))return toast('Deleting this would make your savings negative.');S.sav=S.sav.filter(s=>s.id!=id);render()}catch(e){fail(e)}}
+async function saveGoal(){const g=+$('#g-amt').value||0;if(!(g>=0&&g<1e10))return toast('Enter a valid target.');if(await saveSet({...S.set,goalName:$('#g-name').value.trim()||'Savings goal',goal:g}))toast('Goal saved.')}
+async function saveSettings(){const g=i=>$('#'+i).value,nums=['s-weekend','s-food-weekday','s-food-weekend',...MONTH_POCKETS.map(k=>'s-p-'+k)];
+ if(nums.some(id=>$('#'+id).validity.badInput||(g(id)!==''&&optionalLimit(g(id))==null)))return toast('Enter valid non-negative limits.');
+ const n={...S.set,weekendGeneral:optionalLimit(g('s-weekend')),foodWeekday:optionalLimit(g('s-food-weekday')),foodWeekend:optionalLimit(g('s-food-weekend')),pocketLimits:Object.fromEntries(MONTH_POCKETS.map(k=>[k,optionalLimit(g('s-p-'+k))])),cur:g('s-cur'),start:+g('s-start'),monthly:+g('s-monthly'),daily:+g('s-daily'),from:g('s-from'),theme:g('s-theme'),wk:+g('s-wk'),notify:$('#s-notify').checked};
+ if(![n.start,n.monthly,n.daily].every(Number.isFinite)||n.monthly<0||n.daily<0)return toast('Enter valid numbers (budgets cannot be negative).');if(!validDate(n.from))return toast('Choose a valid start date.');if(await saveSet(n))toast('Settings saved.')}
+const pauseToggle=()=>{const s=S.set,n={...s,pauses:[...s.pauses]},t=today();if(s.pauseFrom){if(s.pauseFrom<t)n.pauses.push({from:s.pauseFrom,to:t});n.pauseFrom=null}else n.pauseFrom=t;saveSet(n)};
+const resetBudget=()=>{if(confirm('Reset the daily budget? Surplus/deficit carry-over restarts from today. Your transactions are kept.'))saveSet({...S.set,from:today(),pauseFrom:null,pauses:[],surplusChoices:{}})};
+/* ---------- Backup / restore ---------- */
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
+const exportJson=(p='budget-backup')=>{dl(`${p}-${today()}.json`,JSON.stringify({app:'budget-keeper',version:2,exported:new Date().toISOString(),settings:S.set,transactions:S.tx,savings:S.sav},null,1),'application/json');toast('Backup downloaded.')};
+function exportCsv(){const sx=v=>/^[=+\-@]/.test(v)?"'"+v:v,q=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const rows=[['Date','Type','Name','Category','Amount','Budget mode','Notes','Budget pocket','Paid from'],...sorted(S.tx,'old').map(x=>[x.date,x.type,sx(x.name),x.cat,x.amount,x.type=='expense'?(x.budgetMode=='monthly'?'monthly':'daily'):'',sx(x.note||''),x.type==='expense'?POCKETS[bucketOf(x)]:'',x.type==='expense'?(fromSavings(x)?'Savings':'Budget'):'']),...sorted(S.sav,'old').map(x=>[x.date,x.amount>0?'savings deposit':'savings withdrawal','Savings','Savings',Math.abs(x.amount),'',sx(x.note||''),'',''])];
+ dl(`budget-transactions-${today()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');toast('CSV downloaded.')}
+function chk(d){if(!d||d.app!=='budget-keeper'||(d.version!=null&&![1,2].includes(d.version))||!Array.isArray(d.transactions)||!Array.isArray(d.savings)||typeof d.settings!='object'||!d.settings)throw Error('This is not a valid Budget Keeper backup.');
+ const ids=new Set(),ok=x=>x&&typeof x.id=='string'&&/^[\w-]{1,64}$/.test(x.id)&&!ids.has(x.id)&&ids.add(x.id);
+ d.transactions.forEach((x,i)=>{if(!ok(x)||!['income','expense'].includes(x.type)||typeof x.name!='string'||!(x.amount>0&&x.amount<1e9)||!(x.type=='income'?INC:EXP).includes(x.cat)||!validDate(x.date)||(x.bucket!=null&&!hasPocket(x.bucket))||(x.funding!=null&&!['budget','savings'].includes(x.funding)))throw Error('Invalid transaction #'+(i+1))});
+ d.savings.forEach((x,i)=>{if(!ok(x)||typeof x.amount!='number'||!x.amount||!validDate(x.date))throw Error('Invalid savings record #'+(i+1))});
+ if(d.transactions.some(fromSavings)&&savingsBalance(d.savings,d.transactions)<0)throw Error('Purchases exceed savings in this backup.');
+ return{tx:d.transactions.map(x=>({id:x.id,type:x.type,name:x.name.slice(0,60),amount:r2(x.amount),cat:x.cat,date:x.date,note:String(x.note||'').slice(0,200),budgetMode:x.type=='expense'&&x.budgetMode=='monthly'?'monthly':'daily',bucket:x.type==='expense'?bucketOf(x):'general',funding:fromSavings(x)?'savings':'budget',ts:+x.ts||0})),sav:d.savings.map(x=>({id:x.id,amount:r2(x.amount),date:x.date,note:String(x.note||'').slice(0,100)})),set:norm(d.settings)}}
+async function doImport(el){const f=el.files[0];el.value='';if(!f)return;try{const b=chk(JSON.parse(await f.text()));
+ if(!confirm(`Restore backup with ${b.tx.length} transactions and ${b.sav.length} savings records?\n\nThis will REPLACE your current data (${S.tx.length} transactions, ${S.sav.length} savings records).`))return;
+ if(S.tx.length||S.sav.length){exportJson('pre-restore-safety-backup')}await replaceAll(b.tx,b.sav,b.set);S.tx=b.tx;S.sav=b.sav;S.set=b.set;render();toast('Backup restored.');checkSurplus()}catch(e){toast('Import failed — your data is unchanged. '+(e.message||''))}}
+async function resetData(){if(!confirm(`Delete ALL ${S.tx.length} transactions and ${S.sav.length} savings records? This cannot be undone.`))return;if((prompt('Type DELETE to confirm.')||'').trim()!='DELETE')return toast('Cancelled. Nothing was deleted.');
+ try{if(S.tx.length||S.sav.length)exportJson('pre-delete-safety-backup');const cleanSet={...S.set,surplusChoices:{}};await replaceAll([],[],cleanSet);S.tx=[];S.sav=[];S.set=cleanSet;render();toast('All records deleted.')}catch(e){fail(e)}}
+const installApp=async()=>{if(!inst)return;inst.prompt();await inst.userChoice;inst=null;render()};
+/* ---------- Boot ---------- */
+async function init(){window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(view=='set')render()});
+ try{if(!window.indexedDB)throw Error('IndexedDB is not available in this browser.');db=await open();S.tx=await all('tx');S.sav=await all('sav');const m=(await all('meta')).find(k=>k.k=='set');S.set=norm(m?m.v:def());if(!m)await put('meta',{k:'set',v:S.set})}
+ catch(e){$('#app').innerHTML=`<div class=card><h2>Storage unavailable</h2><p>This app cannot open its local database, so it will not run (to avoid losing data). ${esc(e.message||e)}</p><p class=mut>Private/incognito windows often block IndexedDB. Open the app in a normal window.</p></div>`;$('#fab').hidden=true;return}
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(p=>{S.persist=p});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{OFF=true;if(view=='set')render()}).catch(()=>{});
+ $('#dlg').addEventListener('close',()=>{if(SURP){SURP=null;deferred=true}});  // Esc = decide later
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){deferred=false;dayCheck()}});
+ window.addEventListener('focus',dayCheck);window.addEventListener('pageshow',dayCheck);
+ setInterval(dayCheck,30000);
+ render();checkSurplus()}
+if(window.__test)window.__t={S,compute,addDays,today,def,norm,tot};else init();
+</script></body></html>
